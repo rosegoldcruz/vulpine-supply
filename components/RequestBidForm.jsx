@@ -57,9 +57,8 @@ export default function RequestBidForm() {
       utm_content: params.get('utm_content') || '',
       utm_term: params.get('utm_term') || '',
       smsConsent,
-      smsConsentText: smsConsent ? SMS_CONSENT_TEXT : null,
-      smsConsentTimestamp: smsConsent ? new Date().toISOString() : null,
-      smsConsentSource: smsConsent ? window.location.href : null,
+      // the intake API rejects null fields, so consent details are sent only when consent is given
+      ...(smsConsent ? { smsConsentText: SMS_CONSENT_TEXT, smsConsentTimestamp: new Date().toISOString(), smsConsentSource: window.location.href } : {}),
     };
 
     try {
