@@ -23,7 +23,7 @@ test('every active destination resolves to an implemented page, section, or cabi
   const visualizer = ['CabinetConfigurator.tsx', 'ProductInfo.tsx'].map(file => readFileSync(resolve(root, 'components/configurator', file), 'utf8')).join('\n')
   for (const destination of destinations) {
     const url = new URL(destination, 'https://vulpinehomes.com')
-    const page = url.pathname === '/' ? 'app/page.js' : `app${url.pathname}/page.tsx`
+    const page = url.pathname === '/' ? 'app/(site)/page.js' : `app${url.pathname}/page.tsx`
     const jsPage = page.replace(/\.tsx$/, '.js')
     const jsxPage = page.replace(/\.tsx$/, '.jsx')
     assert.ok([page, jsPage, jsxPage].some(file => existsSync(resolve(root, file))), `Missing page: ${destination}`)

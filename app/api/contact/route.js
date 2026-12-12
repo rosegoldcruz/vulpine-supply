@@ -295,12 +295,15 @@ export async function POST(request) {
     record.raw_payload = payload.raw_payload;
 
     const missingConfig = validateConfig();
+    // true once at least one channel (NocoDB or Telegram) has actually accepted the submission
+    let delivered = false;
 
     if (missingConfig.length > 0) {
       console.error('Contact intake is missing required server env vars:', missingConfig.join(', '));
     } else {
       try {
         await createNocoDbRecord(record);
+        delivered = true;
       } catch (error) {
         logFailure('NocoDB intake sync failed:', error);
       }
@@ -310,8 +313,17 @@ export async function POST(request) {
 
     try {
       await sendTelegramMessage(formatBidRequestTelegramMessage(bidRequestPayload));
+      delivered = true;
     } catch (error) {
       logFailure('Bid Telegram notification failed:', error);
+    }
+
+    // Never report success for a submission that no channel accepted.
+    if (!delivered) {
+      return Response.json(
+        { success: false, ok: false, error: 'We could not deliver your message right now. Please try again, or contact us another way.' },
+        { status: 502 }
+      );
     }
 
     const photos = raw?.[PHOTOS];
